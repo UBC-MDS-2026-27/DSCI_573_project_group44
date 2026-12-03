@@ -1,0 +1,23 @@
+[project]
+name = "dsci-573-project-group44"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "abhi17", email = "abhishek.ubc.ca@gmail.com" }
+]
+requires-python = ">=3.14"
+dependencies = [
+    "jupyterlab>=4.6.6",
+    "matplotlib>=3.11.2",
+    "pandas==2.2.3",
+    "scikit-learn==1.6.1",
+    "seaborn>=0.13.2",
+]
+
+[project.scripts]
+dsci-573-project-group44 = "dsci_573_project_group44:main"
+
+[build-system]
+requires = ["uv_build>=0.12.7,<0.13.0"]
+build-backend = "uv_build"
