@@ -4,12 +4,25 @@ from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import OneHotEncoder, OrdinalEncoder, StandardScaler
 
 
+class LowMissingColumns:
+    """Select columns with a missing fraction below the threshold."""
+
+    def __init__(self, columns, threshold):
+        self.columns = columns
+        self.threshold = threshold
+
+    def __call__(self, X):
+        missing = X[self.columns].isna().mean()
+        return missing[missing < self.threshold].index.tolist()
+
+
 def make_preprocessor(
     numeric_features,
     categorical_features,
     binary_features,
     ordinal_features,
     drop_features,
+    missing_threshold=None,
 ):
     """Build an unfitted preprocessor for the grouped, cleaned inputs."""
     ordinal_categories = [
@@ -46,6 +59,16 @@ def make_preprocessor(
         OrdinalEncoder(categories=ordinal_categories),
         StandardScaler(),
     )
+
+    # Optionally select columns when the ColumnTransformer is fitted.
+    # None preserves the original behaviour for existing calls.
+    if missing_threshold is not None:
+        numeric_features = LowMissingColumns(
+            numeric_features, missing_threshold
+        )
+        categorical_features = LowMissingColumns(
+            categorical_features, missing_threshold
+        )
 
     return make_column_transformer(
         (numeric_transformer, numeric_features),
