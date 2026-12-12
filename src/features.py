@@ -27,8 +27,10 @@ def add_features(X: pd.DataFrame) -> pd.DataFrame:
     X["ANNUITY_INCOME_RATIO"] = X["AMT_ANNUITY"] / income
 
     # 2. Employment anomaly flag & ratio
-    anom_mask = (X["DAYS_EMPLOYED"] == 365243) | (
-        X["DAYS_EMPLOYED"].abs() > X["DAYS_BIRTH"].abs()
+    anom_mask = (
+        X["DAYS_EMPLOYED"].isna()
+        | (X["DAYS_EMPLOYED"] == 365243)
+        | (X["DAYS_EMPLOYED"].abs() > X["DAYS_BIRTH"].abs())
     )
     X["DAYS_EMPLOYED_ANOM"] = anom_mask.astype(int)
     days_employed_clean = X["DAYS_EMPLOYED"].where(~anom_mask, np.nan)
